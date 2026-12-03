@@ -2,7 +2,7 @@
 #   masoodsiraj.tar.gz            (the complete Masood Siraj Android project)
 #   .github/workflows/build.yml   (this file)
 # It extracts the archive, runs the unit tests, builds the APK and the AAB, checks them and
-# uploads them as the artifact "MasoodSiraj-v2.0.0".
+# uploads them as the artifact "MasoodSiraj-v2.0.1".
 name: Build Masood Siraj app
 
 on:
@@ -92,9 +92,9 @@ jobs:
       - name: Check and collect outputs
         run: |
           mkdir -p dist
-          cp masoodsiraj/app/build/outputs/apk/release/*.apk dist/MasoodSiraj-v2.0.0-release.apk
-          cp masoodsiraj/app/build/outputs/apk/debug/*.apk dist/MasoodSiraj-v2.0.0-debug.apk
-          cp masoodsiraj/app/build/outputs/bundle/release/*.aab dist/MasoodSiraj-v2.0.0-release.aab
+          cp masoodsiraj/app/build/outputs/apk/release/*.apk dist/MasoodSiraj-v2.0.1-release.apk
+          cp masoodsiraj/app/build/outputs/apk/debug/*.apk dist/MasoodSiraj-v2.0.1-debug.apk
+          cp masoodsiraj/app/build/outputs/bundle/release/*.aab dist/MasoodSiraj-v2.0.1-release.aab
           for f in dist/*; do
             size=$(stat -c%s "$f")
             [ "$size" -gt 500000 ] || { echo "::error::$f is too small ($size bytes)"; exit 1; }
@@ -103,20 +103,20 @@ jobs:
             unzip -l "$apk" | grep -q "AndroidManifest.xml" || { echo "::error::$apk is not a valid APK"; exit 1; }
             unzip -l "$apk" | grep -q "res/font\|nastaliq" || echo "::warning::fonts not found in $apk"
           done
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/MasoodSiraj-v2.0.0-release.apk | tee dist/signing.txt | head -3
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs dist/MasoodSiraj-v2.0.1-release.apk | tee dist/signing.txt | head -3
           # Every build must carry the same certificate, or phones refuse the update.
           expected="320ef41a7a7debfa053cd7a85dcdce07f69e4ee91a81e2397f2b440bd57d812b"
           if [ -z "${{ secrets.MS_KEYSTORE_BASE64 }}" ] && ! grep -qi "$expected" dist/signing.txt; then
             echo "::error::Release APK is not signed with the fixed Masood Siraj key"; exit 1
           fi
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging dist/MasoodSiraj-v2.0.0-release.apk | head -4
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging dist/MasoodSiraj-v2.0.1-release.apk | head -4
           ls -la dist
           sha256sum dist/* | tee dist/SHA256SUMS.txt
 
       - name: Upload app files
         uses: actions/upload-artifact@v4
         with:
-          name: MasoodSiraj-v2.0.0
+          name: MasoodSiraj-v2.0.1
           path: dist/
           if-no-files-found: error
           retention-days: 30
